@@ -11,6 +11,8 @@ from torch import nn
 from torch.nn import functional as F
 from stanceik.repair import DILATIONS, LIMBS, WIDTH, residual, read_weights
 
+from .occlusion import templates, masked_batch
+
 N = 52
 
 
@@ -109,7 +111,20 @@ def batch(clips, n, rng, *, noise=0.0, gaps=(6, 9, 12, 16, 20, 23)):
     return x, target, hide, gains
 
 
-def error_table(model, clips, rng, device, iterations=4):
+def mixed_batch(clips, n, rng, patterns=None, fraction=0.5, noise=0.0):
+    count = round(n * fraction) if patterns is not None else 0
+    if count == 0:
+        return batch(clips, n, rng, noise=noise)
+    if count == n:
+        return masked_batch(clips, n, rng, patterns)
+    blocks = [
+        batch(clips, n - count, rng, noise=noise),
+        masked_batch(clips, count, rng, patterns),
+    ]
+    return tuple(np.concatenate(a) for a in zip(*blocks))
+
+
+def error_table(model, clips, rng, device, iterations=4, patterns=None):
     rows = {}
     model.eval()
     for source in sorted({item[3]["source"] for item in clips}):
@@ -117,7 +132,7 @@ def error_table(model, clips, rng, device, iterations=4):
         base, ours = [], []
         with torch.no_grad():
             for _ in range(iterations):
-                x, y, mask, gain = batch(subset, 64, rng)
+                x, y, mask, gain = mixed_batch(subset, 64, rng, patterns, 1.0)
                 z = torch.from_numpy(x.reshape(len(x), N, 56)).to(device)
                 corr = model(z).cpu().numpy()
                 for p, seq in ((x[:, :, :, :3], base), (x[:, :, :, :3] + corr, ours)):
@@ -135,7 +150,22 @@ def error_table(model, clips, rng, device, iterations=4):
     return rows
 
 
-def fit(root, out, device, steps, seed, threads, batch_size):
+def fit(
+    root,
+    out,
+    device,
+    steps,
+    seed,
+    threads,
+    batch_size,
+    observations=None,
+    visible_fraction=0.5,
+    noise=0.009,
+):
+    if not 0 <= visible_fraction <= 1 or not 0 <= noise <= 0.1:
+        raise ValueError("augmentation")
+    train_patterns = templates(observations, "train", N) if observations else None
+    val_patterns = templates(observations, "val", N) if observations else None
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(threads)
     torch.manual_seed(seed)
@@ -149,6 +179,20 @@ def fit(root, out, device, steps, seed, threads, batch_size):
         sum(len(r[0]) for r in clips),
         flush=True,
     )
+    params = dict(
+        steps=steps,
+        seed=seed,
+        batch_size=batch_size,
+        threads=threads,
+        device=device,
+        visible_fraction=visible_fraction if observations else 0,
+        noise=noise,
+        torch=torch.__version__,
+        numpy=np.__version__,
+        observations=[a.info() for a in (train_patterns, val_patterns) if a],
+    )
+    print(params, flush=True)
+    (out / "settings.json").write_text(json.dumps(params, indent=2) + "\n")
     model = Temporal().to(device)
     optim = torch.optim.AdamW(model.parameters(), lr=0.0015)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(
@@ -159,7 +203,9 @@ def fit(root, out, device, steps, seed, threads, batch_size):
     start = time.monotonic()
     for k in range(1, steps + 1):
         model.train()
-        x, y, mask, _ = batch(clips, batch_size, rng, noise=0.009)
+        x, y, mask, _ = mixed_batch(
+            clips, batch_size, rng, train_patterns, visible_fraction, noise
+        )
         x, y, mask = (
             torch.from_numpy(a).to(device) for a in (x, y, mask.astype(np.float32))
         )
@@ -177,6 +223,16 @@ def fit(root, out, device, steps, seed, threads, batch_size):
         if k % 100 and k != steps and k != 1:
             continue
         rows = error_table(model, val, np.random.default_rng(804), device, iterations=2)
+        if val_patterns:
+            measured = error_table(
+                model,
+                val,
+                np.random.default_rng(805),
+                device,
+                iterations=2,
+                patterns=val_patterns,
+            )
+            rows.update({key + "+visibility": data for key, data in measured.items()})
         score = np.mean([r["residual_cm"] for r in rows.values()])
         if score < best:
             model.export(out / "motion.npz")
@@ -208,4 +264,7 @@ if __name__ == "__main__":
     p.add_argument("--threads", type=int, default=3)
     p.add_argument("--batch-size", type=int, default=48)
     p.add_argument("--device", default="cpu")
+    p.add_argument("--observations", type=Path)
+    p.add_argument("--visible-fraction", type=float, default=0.5)
+    p.add_argument("--noise", type=float, default=0.009)
     fit(**vars(p.parse_args()))
