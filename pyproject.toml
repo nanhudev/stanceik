@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stanceik"
-version = "0.1.0"
-description = "Confidence-weighted contact-aware analytical IK solver for single-person video and 33-point JSON tracks to BVH and GLB"
+version = "0.2.0"
+description = "Analytical 3D motion extraction and contact inspection from gameplay, video, or pose landmarks"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
