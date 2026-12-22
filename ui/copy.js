@@ -27,6 +27,9 @@ export const copy = {
       'Highlights left and right foot stance phases estimated from confidence-weighted landmark height and speed near the floor plane.',
     clip: 'Clip',
     duration: 'Duration',
+    playArena: 'Play Arena',
+    playTitle:
+      "Open the Godot WebGL2 arena in a new tab using this take's precomputed locomotion cycle and selected actor.",
     samples: 'Samples',
     fps: 'FPS',
     frame: 'Frame',
@@ -261,6 +264,9 @@ export const copy = {
       '高亮显示左右脚的支撑触地阶段，依据置信度加权的关键点高度与近地速度进行判定。',
     clip: '片段',
     duration: '时长',
+    playArena: '进入试玩',
+    playTitle:
+      '在新标签页打开 Godot WebGL2 试玩场地，加载当前片段的预计算移动循环与所选角色。',
     samples: '样本',
     fps: '帧率',
     frame: '帧',

@@ -1338,3 +1338,32 @@ body.expanded aside {
     padding-left: 10px;
   }
 }
+
+#arena {
+  color: #09554d;
+  background: #def5ed;
+  gap: 6px;
+  font-weight: 650;
+  margin-right: 3px;
+}
+#arena svg {
+  width: 19px;
+  height: 19px;
+}
+#arena:hover {
+  background: #c3ebdf;
+}
+@media (min-width: 1060px) and (max-width: 1250px), (max-width: 530px) {
+  #arena span {
+    display: none;
+  }
+  #arena {
+    margin-right: 0;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 365px) {
+  html[data-arena] .topTools :is(#upload, #arena, #lang, #download) {
+    padding-inline: 7px;
+  }
+}

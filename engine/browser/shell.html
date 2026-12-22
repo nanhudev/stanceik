@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a2538">
+<title>$GODOT_PROJECT_NAME</title>
+<link rel="icon" href="data:,">
+<link rel="license" href="./STANCEIK_LICENSE.txt">
+<link rel="license" href="./GODOT_LICENSE.txt">
+<link rel="license" href="./GODOT_COPYRIGHT.txt">
+<link rel="license" href="./EMSCRIPTEN_LICENSE.txt">
+<link rel="license" href="./O3DE_CREDITS.json">
+<style>
+  * { box-sizing:border-box }
+  [hidden] { display:none!important }
+  html,body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none }
+  body { display:flex; flex-direction:column; background:#0a2538; color:#fffcef;
+    font:600 14px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent }
+  a { color:inherit; text-decoration:none }
+  a:hover, a:focus-visible { color:#67ffe2 }
+  a:focus-visible,button:focus-visible { outline:2px solid #ffca52; outline-offset:2px }
+  header { position:relative; z-index:2; display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    flex:none; min-height:48px; padding:0 clamp(12px,2.3vw,38px); border-bottom:1px solid #355667 }
+  header a { display:inline-flex; gap:8px; align-items:center; min-height:40px; white-space:nowrap;
+    font-size:13px; font-weight:600; justify-self:start }
+  #return span:first-child { font-size:19px; color:#67ffe2; line-height:1 }
+  #source { justify-self:end; font-size:12px; color:#bbd6dc }
+  #source:hover { color:#67ffe2 }
+  #identity { display:flex; align-items:center; gap:17px; font-variant-numeric:tabular-nums }
+  #take { display:flex; align-items:center; gap:16px }
+  #clip { color:#ffca52; font-size:15px; font-weight:750; white-space:nowrap }
+  #stride { display:flex; gap:9px; color:#d8e9eb; font-size:13px; white-space:nowrap }
+  #stride i { color:#65909b; font-style:normal }
+  #meter { display:flex; align-items:center; gap:10px; border-left:1px solid #436374; padding-left:16px;
+    min-width:66px; font-size:16px; line-height:1.35 }
+  #soles { display:flex; gap:3px; height:21px; align-items:center; color:#8daeb9 }
+  #soles i { display:block; width:7px; height:15px; position:relative; border-radius:3px; background:currentColor }
+  #soles i:after { content:""; position:absolute; top:9px; width:100%; height:2px; background:#0a2538 }
+  #soles i:first-child { transform:translateY(3px) }
+  #soles i:last-child { transform:translateY(-3px) }
+  #soles[data-side="0"] i:first-child { color:#67ffe2 }
+  #soles[data-side="1"] i:last-child { color:#ffca52 }
+  #canvas { display:block; width:100%; min-height:0; flex:1 1 0%; outline:none; touch-action:none }
+  #loading { position:fixed; inset:0; z-index:1; background:#0a2538; display:grid; place-content:center;
+    justify-items:center; gap:1.25rem; padding:24px; text-align:center }
+  #status { font-size:clamp(15px,2vw,19px); max-width:32em; line-height:1.55 }
+  .gem { width:1.375rem; height:1.375rem; border:.38rem solid #ffca52; transform:rotate(45deg) }
+  progress { appearance:none; -webkit-appearance:none; border:0; height:6px; width:min(224px,64vw);
+    border-radius:16px; overflow:hidden; background:#436374; accent-color:#67ffe2 }
+  progress::-webkit-progress-bar { background:#436374 }
+  progress::-webkit-progress-value { background:#67ffe2 }
+  progress::-moz-progress-bar { background:#67ffe2 }
+  button { font:inherit; cursor:pointer; border:none; border-radius:12px; color:#0a2538; background:#67ffe2; padding:11px 28px }
+  #byline { position:fixed; z-index:3; bottom:12px; left:50%; transform:translateX(-50%);
+    font-size:12px; width:max-content; max-width:94%; text-align:center; background:#0a2538f5;
+    padding:9px 14px; line-height:1.5; border-radius:10px; color:#c1dbdd; text-decoration:underline;
+    text-underline-offset:3px; text-decoration-color:#607f8b }
+  #byline:hover { color:#67ffe2 }
+  @media(max-width:640px) {
+    #identity { gap:10px }
+    #take { flex-direction:column; gap:1px; line-height:1.25 }
+    #clip { font-size:13px }
+    #stride { gap:6px; font-size:11px }
+    #meter { min-width:42px; padding-left:9px; gap:6px; font-size:14px }
+    #source,header a { font-size:11px; gap:4px }
+    header { padding:0 9px; min-height:50px }
+  }
+  @media(max-width:353px) {
+    header { padding:0 6px }
+    #return span:first-child,#source span { display:none }
+    #source,header a { font-size:10px }
+    #identity { gap:5px }
+    #meter { min-width:33px; padding-left:5px; gap:4px }
+  }
+  @media(max-height:510px) {
+    header { min-height:36px }
+    header a { min-height:34px }
+    #byline { bottom:3px; font-size:10px; padding:5px 8px }
+    body[data-playing] #byline { display:none }
+  }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<header>
+  <a id="return" href="../"><span aria-hidden="true">←</span><span id="back"></span></a>
+  <div id="identity" hidden>
+    <div id="take"><strong id="clip"></strong>
+      <div id="stride" hidden><span id="duration"></span><i>·</i><span id="distance"></span></div>
+    </div>
+    <div id="meter" hidden><span id="soles" aria-hidden="true"><i></i><i></i></span><span id="steps">0</span></div>
+  </div>
+  <a id="source" href="@CREDIT@" rel="noopener noreferrer" target="_blank" hidden>CC BY 4.0 <span aria-hidden="true">↗</span></a>
+</header>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="loading">
+  <div class="gem" aria-hidden="true"></div>
+  <span id="status"></span>
+  <progress id="progress"></progress>
+  <button id="replay" type="button" hidden></button>
+</div>
+<a id="byline" href="@CREDIT@" rel="noopener noreferrer" target="_blank" hidden></a>
+<script>
+'use strict';
+(() => {
+  const config = $GODOT_CONFIG;
+  const threads = $GODOT_THREADS_ENABLED;
+  const copy = @COPY@;
+  const clips = ['walk','06','08'], actors = ['scout','hauler','original'], languages = ['en','zh'];
+  const el = id => document.getElementById(id);
+  const canvas = el('canvas'), overlay = el('loading'), bar = el('progress'), replay = el('replay');
+
+  // Accept only literal ASCII tokens. Nothing supplied by the caller becomes a file or URL.
+  function parse(raw) {
+    if (raw.length>48) return null;
+    const val = Object.create(null);
+    for (const part of raw ? raw.slice(1).split('&') : []) {
+      const [key,v,...extra] = part.split('=');
+      const choices = key==='clip'?clips:key==='actor'?actors:key==='lang'?languages:null;
+      if (extra.length || !choices || key in val || !choices.includes(v)) return null;
+      val[key]=v;
+    }
+    return val;
+  }
+  const q = parse(location.search);
+  const lang = q?.lang || (navigator.language.toLowerCase().startsWith('zh')?'zh':'en');
+  const suffix = lang==='zh'?'Zh':'En', words = copy[lang];
+  document.documentElement.lang = lang==='zh'?'zh-CN':'en';
+  el('back').textContent = copy['return'+suffix];
+  el('status').textContent = copy['ready'+suffix];
+  bar.setAttribute('aria-label',words.progress);
+  replay.textContent = words.replay;
+  let failed=false, ready=false, active=-1, currentTitle='';
+  function fail(error) {
+    if (failed) return;
+    failed=true;
+    if (error) console.error(error);
+    overlay.hidden=false;
+    bar.hidden=true;
+    replay.hidden=false;
+    el('status').textContent = q?'WebGL2':words.errorInput;
+    if (!q) replay.textContent=words.reset;
+  }
+  replay.onclick=()=>{
+    if (q) return location.reload();
+    const reset=new URL(location.href);
+    reset.search='';
+    reset.hash='';
+    location.replace(reset.href);
+  };
+  if (!q) { fail(); return; }
+  const clip=q.clip||'walk', actor=q.actor||'scout', adapted=clip!=='walk';
+  const title=adapted?'O3DE · '+clip:words.testTrack;
+  el('clip').textContent=title;
+  el('identity').hidden=false;
+  el('duration').title=words.duration;
+  el('distance').title=words.travel;
+  el('meter').title=words.contact;
+  el('source').hidden=el('byline').hidden=!adapted;
+  el('source').title=el('byline').textContent=copy['source'+suffix];
+  el('source').setAttribute('aria-label',copy['source'+suffix]);
+  const back=name=>'../?lang='+lang+'&clip='+clip+'&actor='+name;
+  el('return').href=back(actor);
+
+  // Paint only the supplied HUD glyphs in memory using the local system fallback.
+  // Missing characters leave the complete Godot HUD in its original language.
+  function glyphSheet(chars) {
+    try {
+      const sheet=document.createElement('canvas');
+      sheet.width=512;
+      sheet.height=Math.ceil(chars.length/8)*64;
+      const ctx=sheet.getContext('2d',{willReadFrequently:true});
+      ctx.font='600 54px system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+      ctx.fillStyle='white';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      const paint=(c,x,y)=>{
+        ctx.fillText(c,x+32,y+31);
+        return ctx.getImageData(x,y,64,64).data;
+      };
+      const missing=paint('\u{10ffff}',0,0);
+      ctx.clearRect(0,0,64,64);
+      for (let i=0;i<chars.length;++i) {
+        const data=paint(chars[i],64*(i%8),64*(i>>3));
+        let empty=true, same=true;
+        for (let j=3;j<data.length;j+=4) {
+          if (data[j]) empty=false;
+          if (data[j]!==missing[j]) same=false;
+        }
+        if (empty || same) return null;
+      }
+      const {width,height}=sheet;
+      const pixels=new Uint8Array(ctx.getImageData(0,0,width,height).data.buffer);
+      for (let i=0;i<pixels.length;i+=4) pixels[i]=pixels[i+1]=pixels[i+2]=255;
+      return {chars,width,height,pixels};
+    } catch { return null; }
+  }
+
+  const scene = {
+    take:clips.indexOf(clip), actor:actors.indexOf(actor), atlas:lang==='zh'?glyphSheet(copy.glyphs):null,
+    localized() { canvas.lang='zh-CN'; this.atlas=null; },
+    rig(index,seconds,metres) {
+      const name=actors[index];
+      if (!name) return;
+      if (active>=0 && active!==index) {
+        const query='?clip='+clip+'&actor='+name+(q.lang?'&lang='+lang:'');
+        history.replaceState(null,'',query);
+      }
+      active=index;
+      el('return').href=back(name);
+      document.title=currentTitle=title+' · '+['Scout','Hauler',words.original][index]+' · StanceIK';
+      canvas.setAttribute('aria-label',document.title);
+      el('duration').textContent=seconds.toFixed(3)+' s';
+      el('distance').textContent=metres.toFixed(2)+' m';
+      el('stride').hidden=el('meter').hidden=false;
+    },
+    steps(count,side) {
+      el('steps').textContent=String(count);
+      el('soles').dataset.side=String(side);
+    },
+    menu(paused) {
+      canvas.setAttribute('aria-label',document.title+' · '+(paused?words.pause:words.play));
+      el('byline').hidden=!adapted || !paused;
+    },
+    ready() { ready=true; this.atlas=null; }
+  };
+  canvas.lang='en';
+  Object.defineProperty(window,'stanceUI',{value:scene});
+
+  function resize() {
+    const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
+    const scale=Math.min(devicePixelRatio||1,2,2560/Math.max(w,h),Math.sqrt(1600000/(w*h)));
+    const x=Math.round(w*scale), y=Math.round(h*scale);
+    if (canvas.width!==x) canvas.width=x;
+    if (canvas.height!==y) canvas.height=y;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
+  for (const type of ['dragover','drop']) window.addEventListener(type,e=>{
+    e.preventDefault(); e.stopImmediatePropagation();
+  },true);
+  canvas.addEventListener('keydown',e=>{
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && ['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))
+      e.preventDefault();
+  });
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault(); e.stopImmediatePropagation(); fail(e.type);
+  },true);
+  let deadline=0;
+  function reveal() {
+    if (failed) return;
+    if (!ready) {
+      if (performance.now()>deadline) fail('StanceIK');
+      else requestAnimationFrame(reveal);
+      return;
+    }
+    document.title=currentTitle;
+    overlay.hidden=true;
+    el('byline').hidden=true;
+    document.body.dataset.playing='';
+    canvas.focus({preventScroll:true});
+  }
+  const runtime=document.createElement('script');
+  runtime.src='$GODOT_URL';
+  runtime.onerror=fail;
+  runtime.onload=async()=>{
+    try {
+      const missing=Engine.getMissingFeatures({threads});
+      if (missing.length) throw new Error(missing.join(', '));
+      const game=new Engine(config);
+      await game.startGame({
+        canvas,
+        onProgress(loaded,total) { if (total>0) { bar.max=total; bar.value=loaded; } },
+        onExit:fail
+      });
+      deadline=performance.now()+30000;
+      requestAnimationFrame(reveal);
+    } catch (err) { fail(err); }
+  };
+  document.head.append(runtime);
+})();
+</script>
+</body>
+</html>

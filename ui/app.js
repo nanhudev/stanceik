@@ -30,6 +30,7 @@ import {
   FileVideo,
   Link2,
   Terminal,
+  Gamepad2,
 } from 'lucide'
 import { copy } from './copy.js'
 import { Stage } from './stage.js'
@@ -64,6 +65,7 @@ const icons = {
   FileVideo,
   Link2,
   Terminal,
+  Gamepad2,
 }
 const repo = 'https://github.com/nanhudev/stanceik'
 const $ = (q) => document.querySelector(q),
@@ -125,7 +127,30 @@ let changingTake = false
 const sampleKeys = ['06', '08', '10', 'walk']
 const arcade = () =>
   onlineSamples && gameClip && gameClip !== 'walk' && !selected
+function arenaLink() {
+  const link = $('#arena')
+  const playable =
+    onlineSamples &&
+    document.documentElement.hasAttribute('data-arena') &&
+    ready &&
+    !changingTake &&
+    !selected &&
+    (gameClip === 'walk' ||
+      (cameraMode === 'follow' && ['06', '08'].includes(gameClip)))
+  link.hidden = !playable
+  if (!playable) {
+    link.removeAttribute('href')
+    return
+  }
+  const params = new URLSearchParams({
+    clip: gameClip,
+    actor: actor || 'original',
+    lang: language,
+  })
+  link.href = './play/?' + params
+}
 function sampleLabels() {
+  arenaLink()
   if (!onlineSamples) return
   $('#takeShelf').hidden = false
   $('.appname').hidden = true
@@ -897,7 +922,7 @@ async function load(path, file = null) {
       request(path + 'cast.json').catch(() => null),
       file || bundledClip(preview),
     ])
-    const preferred = actor || args.get('actor') || 'scout'
+    const preferred = cast ? actor : args.get('actor') || 'scout'
     const choose = actors && actors[preferred] ? preferred : ''
     await stage.load(path, stats, choose, actors?.[choose])
     actor = choose
@@ -934,6 +959,7 @@ async function load(path, file = null) {
 }
 
 function activeActor() {
+  arenaLink()
   for (const btn of $$('#cast button')) {
     btn.classList.toggle('on', btn.dataset.actor === actor)
     btn.setAttribute('aria-pressed', btn.dataset.actor === actor)

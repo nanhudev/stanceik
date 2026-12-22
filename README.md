@@ -1,6 +1,6 @@
 # StanceIK
 
-[简体中文](README.zh-CN.md) · [Interactive Gallery](https://nanhudev.github.io/stanceik/) · [Gameplay Diagnostics](docs/gameplay.md) · [Evaluation](docs/evaluation.md) · [Godot Sandbox](engine/README.md) · [v0.2.0 Release](https://github.com/nanhudev/stanceik/releases/tag/v0.2.0)
+[简体中文](README.zh-CN.md) · [Interactive Gallery](https://nanhudev.github.io/stanceik/) · [Gameplay Diagnostics](docs/gameplay.md) · [Evaluation](docs/evaluation.md) · [Godot Sandbox](engine/README.md) · [v0.2.0 Release](https://github.com/nanhudev/stanceik/releases/tag/v0.2.0) · [StanceIK Web Arena](engine/browser/README.md)
 
 StanceIK is an MIT-licensed contact-aware 3D motion solver. Version 0.2.0 extracts single-performer GLB and BVH clips from third-person controller footage with a tracking camera, filmed video, or 33-point pose tracks. Standard GLB and BVH outputs load straight into Blender or game engines through regular import with no Blender plugin required.
 
@@ -9,6 +9,8 @@ StanceIK is an MIT-licensed contact-aware 3D motion solver. Version 0.2.0 extrac
 [Benjamin Jillich / Open 3D Engine](https://docs.o3de.org/blog/posts/blog-motionmatching/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [StanceIK](https://github.com/nanhudev/stanceik/blob/main/docs/gameplay.md)
 
 The [public static gallery](https://nanhudev.github.io/stanceik/) plays precomputed takes in the browser for three Open 3D Engine clips (06, 08, 10) plus the built-in rendered walk with reference support. Scrub frames, compare fixed-camera against follow-camera solves, inspect floor paths and foot-plant timelines, and review Scout and Hauler retargets. Run the local Python Studio to process your own files.
+
+Play the [Godot 4.8 Web arena](https://nanhudev.github.io/stanceik/play/?clip=06&actor=scout) in a WebGL2 browser using WASD or touch joystick, Shift boost, Tab to switch avatar, C for overhead view, and 6 markers (O3DE 06/08 follow camera and built-in original walk).
 
 ## Quickstart
 

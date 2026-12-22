@@ -1,6 +1,6 @@
 # StanceIK
 
-[English](README.md) · [在线画廊](https://nanhudev.github.io/stanceik/?lang=zh) · [实机诊断](docs/gameplay.zh-CN.md) · [基准评估](docs/evaluation.md) · [Godot 沙盒](engine/README.zh-CN.md) · [v0.2.0 发布包](https://github.com/nanhudev/stanceik/releases/tag/v0.2.0)
+[English](README.md) · [在线画廊](https://nanhudev.github.io/stanceik/?lang=zh) · [实机诊断](docs/gameplay.zh-CN.md) · [基准评估](docs/evaluation.md) · [Godot 沙盒](engine/README.zh-CN.md) · [v0.2.0 发布包](https://github.com/nanhudev/stanceik/releases/tag/v0.2.0) · [StanceIK Web Arena](engine/browser/README.zh-CN.md)
 
 StanceIK 是一款 MIT 协议的接触感知 3D 动作解算器。v0.2.0 面向带跟随镜头的实机手柄录像、实拍视频与 33 点姿态轨迹，提取带落脚约束的单人 GLB 与 BVH 动画。导出的标准 GLB 与 BVH 文件可通过常规导入直接载入 Blender 或游戏引擎，无需安装 Blender 插件。
 
@@ -9,6 +9,8 @@ StanceIK 是一款 MIT 协议的接触感知 3D 动作解算器。v0.2.0 面向�
 [Benjamin Jillich / Open 3D Engine](https://docs.o3de.org/blog/posts/blog-motionmatching/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [StanceIK](https://github.com/nanhudev/stanceik/blob/main/docs/gameplay.md)
 
 打开[公开静态画廊](https://nanhudev.github.io/stanceik/?lang=zh)即可在浏览器中查看预计算结果，涵盖三段 Open 3D Engine 实机片段（06、08、10）以及内置带参考支撑的渲染行走片段。支持拖拽时间轴、对比固定机位假设与跟随镜头解算、查看地面轨迹与落脚时间线，并预览 Scout 和 Hauler 重定向效果。如需处理本地自有素材，请运行本地 Python Studio。
+
+在支持 WebGL2 的浏览器中打开 [Godot 4.8 网页试玩场地](https://nanhudev.github.io/stanceik/play/?clip=06&actor=scout&lang=zh)，支持 WASD 或触屏摇杆移动、Shift 加速、Tab 切换角色、C 切换俯视视角与 6 个标记点（适用于 O3DE 06/08 跟随镜头及内置原始行走）。
 
 ## 快速开始
 
