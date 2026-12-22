@@ -1,0 +1,41 @@
+; Standalone Godot 4 project. Runtime glTF loading also works without editor imports.
+config_version=5
+
+[application]
+
+config/name="StanceIK"
+config/description="Test Track"
+run/main_scene="res://arena.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.016, 0.082, 0.119, 1)
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false
+pointing/emulate_touch_from_mouse=false
+
+[physics]
+
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=12
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d.mobile=1
+anti_aliasing/quality/msaa_3d.web=1
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/size.web=2048
+environment/defaults/default_clear_color=Color(0.16, 0.43, 0.50, 1)

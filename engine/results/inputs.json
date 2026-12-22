@@ -1,0 +1,17 @@
+{
+  "scout": {
+    "source": "scout_loop.glb",
+    "sha256": "941635cf062c703c89fd5ecaff71a67cb267adec5c678faf32b024e1bb0d14df",
+    "bytes": 821668
+  },
+  "hauler": {
+    "source": "hauler_loop.glb",
+    "sha256": "7e6dd4e80de79023dda4959b46796e10bd0d688d0f26e4f9784dbc79062a6182",
+    "bytes": 862524
+  },
+  "original": {
+    "source": "loop.glb",
+    "sha256": "cb2c0c0924b03a2fd8eb75e97d3ae03d09de71a18d5c65b92da508c92b7f8f31",
+    "bytes": 564044
+  }
+}

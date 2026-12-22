@@ -1,0 +1,9 @@
+.godot/
+.local/
+*.uid
+*.import
+results/*
+!results/.gdignore
+!results/inputs.json
+web/*
+!web/.gdignore
