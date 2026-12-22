@@ -12,6 +12,15 @@ MODES = ("motion", "before", "inplace", "loop")
 def bake(folder):
     folder = Path(folder)
     manifest = {}
+    # The destination rig receives its own interpolation pass. When the source
+    # has adaptive rotation keys, recover the original capture cadence first.
+    meta = folder / "report.json"
+    report = json.loads(meta.read_text()) if meta.is_file() else {}
+    fps = None
+    if report.get("leg_rotation_samples") and report.get("fps"):
+        rate = report["fps"]
+        if all(abs(i / rate - t) < 1.0e-5 for i, t in enumerate(report["time"])):
+            fps = rate
     for key in RIGS:
         character = ASSETS / (key + ".glb")
         for mode in MODES:
@@ -24,6 +33,7 @@ def bake(folder):
                 character,
                 dest,
                 use_ik=mode != "before",
+                fps=fps if mode != "before" else None,
                 name=mode,
                 in_place=mode in ("inplace", "loop"),
                 tolerance_mm=0.22,

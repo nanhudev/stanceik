@@ -802,7 +802,7 @@ def _extend(values, mask, t, fade=0.095):
     return w[:, None] * offsets
 
 
-def _plant(leg, root, mask, weight, t):
+def _plant(leg, root, mask, weight, t, *, soften=False):
     _, _, ankle, axis, up, length, along, high = leg
     pos = root + ankle
     heel = pos - along * axis - high * up
@@ -822,6 +822,11 @@ def _plant(leg, root, mask, weight, t):
     locked_axis[mask[:, 0], 1] = np.maximum(0.0, locked_axis[mask[:, 0], 1])
     locked_axis[mask[:, 1], 1] = np.minimum(0.0, locked_axis[mask[:, 1], 1])
     locked_axis = _unit(locked_axis, _FWD)
+
+    if soften:
+        from .heading import pivot
+
+        axis = locked_axis = pivot(axis, locked_axis, mask, t)
 
     # Split if neither marker stays in contact from one sample to the next.
     connected = np.any(mask[1:] & mask[:-1], axis=1)
@@ -853,7 +858,7 @@ def _plant(leg, root, mask, weight, t):
     return pos, heel_off, toe_off
 
 
-def _ik(start, target, pole, lengths, fallback, dt):
+def _ik(start, target, pole, lengths, fallback, dt, *, solved_pole=False, elbow=False):
     # Two-sphere intersection. A pole hint stabilizes the bend plane at full extension.
     a, b = lengths
     direct = target - start
@@ -867,19 +872,54 @@ def _ik(start, target, pole, lengths, fallback, dt):
     bend = bend - _dot(bend, axis) * axis
     length = np.linalg.norm(bend, axis=1, keepdims=True)
     hint = _perp(fallback, axis, _FWD)
-    bend = _blur(bend + np.maximum(0.032 - length, 0.0) * hint, 0.031, dt)
+    if solved_pole:
+        # At extension, small projection errors can flip the pole 180°.
+        # Express knee bend in the moving pelvis frame. Suppress a reversed
+        # estimate and fade its influence when the flexion plane collapses.
+        hinge = _unit(np.cross(_UP, fallback), [1.0, 0.0, 0.0])
+        sagittal = _unit(np.cross(axis, hinge), hint)
+        across = np.cross(axis, sagittal)
+        x = _dot(bend, across)
+        z = _dot(bend, sagittal)
+        soft = (a + b) * 0.04
+        confidence = np.clip((z + soft) / (2 * soft), 0.0, 1.0)
+        theta = np.arctan2(x, np.maximum(z, soft))
+        turn = _blur(0.78 * np.tanh(theta / 0.78) * confidence, 0.05, dt)
+        bend = np.cos(turn) * sagittal + np.sin(turn) * across
+    elif elbow:
+        from .heading import elbow_plane
+
+        bend = elbow_plane(axis, bend, hint, a + b, dt)
+    else:
+        bend = _blur(bend + np.maximum(0.032 - length, 0.0) * hint, 0.031, dt)
     bend = _perp(bend, axis, hint)
     return start + axis * along + bend * radius, start + axis * reach
 
 
-def _kinematics(t, dt, root, body, arms, legs, raw, mask, weight, stabilize, scale):
+def _kinematics(
+    t,
+    dt,
+    root,
+    body,
+    arms,
+    legs,
+    raw,
+    mask,
+    weight,
+    stabilize,
+    scale,
+    *,
+    anchor_fit=False,
+):
     targets = []
     lower = np.zeros(len(t))
     for i, side in enumerate(_SIDES):
         leg = legs[i]
         if stabilize:
             sl = slice(2 * i, 2 * i + 2)
-            target, heel, toe = _plant(leg, root, mask[:, sl], weight[:, sl], t)
+            target, heel, toe = _plant(
+                leg, root, mask[:, sl], weight[:, sl], t, soften=anchor_fit
+            )
             h = root + body[side + "Hip"] - target
             permitted = np.sqrt(
                 np.maximum(
@@ -895,7 +935,11 @@ def _kinematics(t, dt, root, body, arms, legs, raw, mask, weight, stabilize, sca
             toe = heel + leg.sole * leg.axis
             target = root + leg.ankle
         targets.append((target, heel, toe))
-    if stabilize:
+    if stabilize and anchor_fit:
+        from .trajectory import fit
+
+        root, targets, raw = fit(t, root, body, legs, targets, mask, scale, raw)
+    elif stabilize:
         lower = np.minimum(0.09 * scale, np.maximum(lower, _blur(lower, 0.035, dt)))
         root = root.copy()
         root[:, 1] -= lower
@@ -909,6 +953,7 @@ def _kinematics(t, dt, root, body, arms, legs, raw, mask, weight, stabilize, sca
             (a, b),
             hint,
             dt,
+            elbow=stabilize and anchor_fit,
         )
         out[side + "Elbow"], out[side + "Wrist"] = arm
         target, heel, toe = targets[i]
@@ -920,6 +965,7 @@ def _kinematics(t, dt, root, body, arms, legs, raw, mask, weight, stabilize, sca
             leg.lengths,
             leg.forward,
             dt,
+            solved_pole=stabilize and anchor_fit,
         )
         out[side + "Knee"], out[side + "Ankle"] = knee, ankle
         out[side + "Heel"], out[side + "Toe"] = ankle + heel, ankle + toe

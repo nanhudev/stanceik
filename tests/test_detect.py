@@ -235,6 +235,29 @@ class RealCPU(LocalCase):
         self.assertEqual(len(got["frames"]), 13)
         self.assertAlmostEqual(got["frames"][-1]["t"], 12 * 1001 / 24000)
 
+    def test_same_replay_rotated_and_with_gap(self):
+        from stanceik.detect import replay
+
+        clip = self.temp / "display.mp4"
+        solid_clip(clip, count=10, rotate=True, stamps=[0, 1, 2, 3, 4, 6, 7, 8, 9, 10])
+        first, second = [], []
+
+        def key(rgb):
+            return None if rgb is None else (tuple(rgb.shape), rgb.tobytes())
+
+        track = self.run_clip(clip, observe=lambda rgb, _: first.append(key(rgb)))
+        with patch(
+            "stanceik.detect._landmarker",
+            side_effect=AssertionError("duplicate detector"),
+        ):
+            replay(clip, track, 900, 30, lambda rgb: second.append(key(rgb)))
+            self.assertEqual(first, second)
+            self.assertEqual(first[0][0], (192, 128, 3))
+            self.assertIsNone(first[5])
+            track["frames"][3]["t"] += 0.1
+            with self.assertRaisesRegex(ValueError, "replay_timing"):
+                replay(clip, track, 900, 30, lambda rgb: None)
+
     def test_mp4_missing_sample(self):
         path = self.temp / "gap.mp4"
         solid_clip(path, count=10, stamps=[0, 1, 2, 3, 4, 6, 7, 8, 9, 10])

@@ -287,6 +287,12 @@ export class Stage {
         h = host.clientHeight
       if (w < 2 || h < 2) return
       camera.aspect = w / h
+      // Keep raised soles and headgear clear of both control rows on narrow screens.
+      const safeHeight = Math.max(0.59, 1 - 144 / h)
+      const margin = Math.max(1, 0.835 / safeHeight, 0.78 / camera.aspect)
+      camera.fov = T.MathUtils.radToDeg(
+        2 * Math.atan(Math.tan(T.MathUtils.degToRad(14.5)) * margin),
+      )
       camera.updateProjectionMatrix()
       renderer.setSize(w, h, false)
     }

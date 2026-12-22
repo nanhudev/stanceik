@@ -16,7 +16,15 @@ def align(data, byte=b"\0"):
     return data + byte * ((-len(data)) % 4)
 
 
-def glb(rig, palette="ocean", *, root_motion=None, clip="Motion", metadata=None):
+def glb(
+    rig,
+    palette="ocean",
+    *,
+    root_motion=None,
+    clip="Motion",
+    metadata=None,
+    leg_keys=None,
+):
     v, f, n, colour, joint = avatar(rig, palette)
     buffer = bytearray()
     views, accessors = [], []
@@ -88,17 +96,26 @@ def glb(rig, palette="ocean", *, root_motion=None, clip="Motion", metadata=None)
         raise ValueError("timestamp_precision")
     keys, channels = [], []
 
-    def animate(j, channel, values, shape):
+    def animate(j, channel, values, shape, dates=time):
         channels.append({"sampler": len(keys), "target": {"node": j, "path": channel}})
         keys.append(
-            {"input": time, "output": add(values, shape), "interpolation": "LINEAR"}
+            {"input": dates, "output": add(values, shape), "interpolation": "LINEAR"}
         )
 
     if split:
         animate(0, "translation", root_motion, "VEC3")
     animate(split, "translation", rig.bones[0].position, "VEC3")
+    samplers = {}
     for j, b in enumerate(rig.bones):
-        animate(j + split, "rotation", b.local, "VEC4")
+        if leg_keys and b.name in leg_keys:
+            t, q = leg_keys[b.name]
+            if id(t) not in samplers:
+                if not np.all(np.diff(t.astype("f")) > 0):
+                    raise ValueError("timestamp_precision")
+                samplers[id(t)] = add(t, "SCALAR", bounds=True)
+            animate(j + split, "rotation", q, "VEC4", samplers[id(t)])
+        else:
+            animate(j + split, "rotation", b.local, "VEC4")
     doc = {
         "asset": {"generator": "StanceIK", "version": "2.0"},
         "scene": 0,
@@ -199,8 +216,8 @@ def bvh(rig, rate=None):
     return "\n".join(top) + "\n"
 
 
-def save(rig, directory, stem="motion", palette="ocean"):
+def save(rig, directory, stem="motion", palette="ocean", *, leg_keys=None):
     path = Path(directory)
     path.mkdir(parents=True, exist_ok=True)
-    (path / (stem + ".glb")).write_bytes(glb(rig, palette))
+    (path / (stem + ".glb")).write_bytes(glb(rig, palette, leg_keys=leg_keys))
     (path / (stem + ".bvh")).write_text(bvh(rig), encoding="ascii")

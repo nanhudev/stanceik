@@ -19,6 +19,7 @@ def main():
     convert.add_argument("--max-frames", type=int, default=900)
     convert.add_argument("--focal-px", type=float)
     convert.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    convert.add_argument("--follow-camera", action="store_true")
     convert.add_argument("--assist", type=Path)
     convert.add_argument("--calibration", type=Path)
     convert.add_argument("--camera-names", nargs=2, default=["1", "2"])
@@ -86,6 +87,7 @@ def main():
                 calibration=calibration,
                 offset_s=args.offset_s,
                 prior=args.prior,
+                follow_camera=args.follow_camera,
             )
             if args.cast:
                 from .cast import bake
@@ -95,7 +97,15 @@ def main():
                 json.dumps(
                     {
                         k: r[k]
-                        for k in ("source", "fps", "measured_on", "before", "motion")
+                        for k in (
+                            "source",
+                            "fps",
+                            "measured_on",
+                            "before",
+                            "motion",
+                            "follow_camera",
+                        )
+                        if k in r
                     },
                     indent=2,
                 )

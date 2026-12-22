@@ -88,7 +88,8 @@ def _image(frame: Any, turns: int, mp: Any) -> Any:
     pixels = frame.reformat(width=w, height=h, format="rgb24").to_ndarray()
     if turns:
         pixels = np.rot90(pixels, k=turns)
-    return mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(pixels))
+    data = np.ascontiguousarray(pixels)
+    return mp.Image(image_format=mp.ImageFormat.SRGB, data=data) if mp else data
 
 
 def _points(poses: Any) -> list[list[float]]:
@@ -138,6 +139,7 @@ def _track(
     mp: Any,
     max_frames: int,
     target_fps: float,
+    observe=None,
 ) -> dict:
     native = _native_fps(stream, target_fps)
     fps = min(native, float(target_fps))
@@ -176,15 +178,25 @@ def _track(
             continue
         while len(frames) < min(slot, max_frames):
             frames.append(_record(len(frames) / fps))
+            if observe is not None:
+                observe(None, frames[-1])
         if len(frames) >= max_frames:
             break
 
         stamp = max(last_ms + 1, round(t * 1000))
         if frame.is_corrupt:
             frames.append(_record(t))
+            if observe is not None:
+                observe(None, frames[-1])
         else:
-            result = detector.detect_for_video(_image(frame, turns, mp), stamp)
-            frames.append(_record(t, result))
+            img = _image(frame, turns, mp)
+            if detector is None:
+                frames.append(_record(t))
+                observe(img, frames[-1])
+            else:
+                frames.append(_record(t, detector.detect_for_video(img, stamp)))
+                if observe is not None:
+                    observe(img.numpy_view(), frames[-1])
             last_ms = stamp
         if len(frames) >= max_frames:
             break
@@ -197,7 +209,9 @@ def _track(
     return {"fps": fps, "width": width, "height": height, "frames": frames}
 
 
-def detect(video: Path, model: Path, max_frames=900, target_fps=30) -> dict:
+def detect(
+    video: Path, model: Path, max_frames=900, target_fps=30, *, observe=None
+) -> dict:
     """Return sampled source times with raw [x, y, z, visibility] rows.
 
     Width and height are the display-oriented source dimensions. World points
@@ -206,13 +220,36 @@ def detect(video: Path, model: Path, max_frames=900, target_fps=30) -> dict:
     The reported fps is nominal. Use each frame's t for variable-rate input.
     This function performs no model downloads and writes no output files.
     """
+    if model is None:
+        raise ValueError("model_path")
+    return _video(video, model, max_frames, target_fps, observe)
+
+
+def replay(video, track, max_frames, target_fps, callback):
+    """Second pass over the exact same time slots, with no pose detector."""
+    stamps = iter(track["frames"])
+
+    def check(rgb, slot):
+        source = next(stamps, None)
+        if source is None or slot["t"] != source["t"]:
+            raise ValueError("replay_timing")
+        callback(rgb)
+
+    again = _video(video, None, max_frames, target_fps, check)
+    if next(stamps, None) is not None or any(
+        again[k] != track[k] for k in ("height", "width", "fps")
+    ):
+        raise ValueError("replay_mismatch")
+
+
+def _video(video, model, max_frames, target_fps, observe):
     _validate_limits(max_frames, target_fps)
     video = Path(video)
     if not video.is_file():
         raise FileNotFoundError(f"Expected a local video file: {video}")
     with video.open("rb") as source:
         demuxer = _format(source)
-        weights = read_model(model)
+        weights = read_model(model) if model is not None else None
         import av
 
         # File-object I/O and an explicit demuxer keep URLs, devices, external
@@ -245,11 +282,15 @@ def detect(video: Path, model: Path, max_frames=900, target_fps=30) -> dict:
                     raise ValueError("No video track")
                 _dimensions(stream.width, stream.height)
                 stream.codec_context.thread_count = 2
+                if model is None:
+                    return _track(
+                        container, stream, None, None, max_frames, target_fps, observe
+                    )
                 import mediapipe as mp
 
                 with _landmarker(mp, weights) as detector:
                     return _track(
-                        container, stream, detector, mp, max_frames, target_fps
+                        container, stream, detector, mp, max_frames, target_fps, observe
                     )
         except av.error.FFmpegError as exc:
             raise ValueError(f"Cannot decode local video: {exc.strerror}") from exc

@@ -52,12 +52,22 @@ def process(
     calibration=None,
     offset_s=0.0,
     prior=None,
+    follow_camera=False,
 ):
     report_step = progress or (lambda s: None)
     path = Path(source)
     dest = Path(out)
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         raise ValueError("destination_not_empty")
+
+    tracker = None
+    if follow_camera:
+        if assist is not None:
+            raise ValueError("choose_one_camera_mode")
+        if path.suffix.lower() != ".json":
+            from .floorflow import Tracker
+
+            tracker = Tracker(retry=True)
 
     def read_track(filename):
         if filename.suffix.lower() == ".json":
@@ -68,7 +78,13 @@ def process(
             report_step("extract")
             from .detect import detect
 
-            data = detect(filename, Path(model), max_frames=max_frames, target_fps=fps)
+            data = detect(
+                filename,
+                Path(model),
+                max_frames=max_frames,
+                target_fps=fps,
+                observe=tracker.push if tracker is not None else None,
+            )
         if (
             not isinstance(data, dict)
             or not isinstance(data.get("frames"), list)
@@ -112,8 +128,35 @@ def process(
         from .repair import repair, read_weights
 
         track, extras["repair"] = repair(track, read_weights(prior))
-    before = solve(track, stabilize=False, focal_px=focal_px)
-    after = solve(track, stabilize=True, focal_px=focal_px)
+    solved = None
+    if follow_camera:
+        from .floorflow import estimate, UnsupportedCamera
+        from .follow import solve as moving
+
+        try:
+            augmented = track
+            if tracker is not None:
+                camera = estimate(tracker.observations(), track, focal_px=focal_px)
+                from .registration import repair as register
+
+                camera = register(path, original, camera, tracker.wh, max_frames, fps)
+                recovered, attempt = tracker.opening.recover(track, model)
+                if attempt is not None:
+                    camera["diagnostics"]["reacquisition"] = attempt
+                augmented = dict(recovered, ground_motion=camera)
+            before = moving(augmented, stabilize=False)
+            after = moving(augmented)
+            track = augmented
+            solved = True
+            extras["follow_camera"] = {
+                "applied": True,
+                "calibration": track["ground_motion"].get("diagnostics", {}),
+            }
+        except UnsupportedCamera as exc:
+            extras["follow_camera"] = {"applied": False, "reason": str(exc)}
+    if not solved:
+        before = solve(track, stabilize=False, focal_px=focal_px)
+        after = solve(track, stabilize=True, focal_px=focal_px)
     if np.ptp(after["t"]) > 180:
         raise ValueError("duration")
     reference = reference_contacts is not None
@@ -135,10 +178,18 @@ def process(
     dest.mkdir(parents=True, exist_ok=True)
     for key, result in [("before", before), ("motion", after)]:
         rig = make_rig(result)
-        save(rig, dest, key)
+        keys = None
+        if solved and key == "motion":
+            from .subframes import rotations
+
+            keys = rotations(rig, support_mask(after))
+            report["leg_rotation_samples"] = {
+                k: len(pair[0]) for k, pair in keys.items()
+            }
+        save(rig, dest, key, leg_keys=keys)
         report[key] = motion_stats(rig, mask)
         report[key]["max_joint_fit_error_m"] = check_roundtrip(rig, result)
-    game = game_export(rig, dest, usable)
+    game = game_export(rig, dest, usable, leg_keys=keys)
     report["stride"] = game["stride"]
     if track is not original:
         (dest / "observed.json").write_text(

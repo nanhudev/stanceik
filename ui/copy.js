@@ -2,7 +2,7 @@ export const copy = {
   en: {
     title: 'StanceIK Motion Viewer',
     intro:
-      'Inspect precomputed single-person motion samples solved from stationary-camera video or 33-point JSON tracks with confidence-weighted, contact-aware analytical IK, outputting Blender BVH, an animated GLB robot, and diagnostics.',
+      'Convert gameplay captures or video footage into skeletal animation clips and inspect foot contact, slip, and timing frame by frame.',
     source: 'Source',
     raw: 'Raw',
     filtered: 'Filtered',
@@ -65,7 +65,7 @@ export const copy = {
     staticOnly:
       'This static gallery compares precomputed tracking samples in the browser with no external server. Clone the Python repository to solve your own recordings locally.',
     cameraHint:
-      'Capture one performer with a stationary camera on a steady support, keeping the full body and both feet visible across the clip.',
+      'Keep the camera static with a clear, stable scene reference throughout the clip.',
     orbitHint:
       'Drag to orbit, right-drag to pan, scroll to zoom, and use view presets to inspect foot placement.',
     reproduction: 'Reproduction',
@@ -90,7 +90,7 @@ export const copy = {
     joint: 'Joint',
     elevation: 'Elevation',
     video: 'Video',
-    sampleSource: 'Sample Source',
+    sampleSource: 'Sources, licenses & scores',
     summary: 'Summary',
     upload: 'Load File',
     import: 'Import',
@@ -127,12 +127,12 @@ export const copy = {
     scene: 'Scene',
     baseline: 'Baseline',
     solverNote:
-      'StanceIK solves single-person motion from stationary-camera video with optional MediaPipe tracking or user 33-point track JSON. Its confidence-weighted, contact-aware analytical IK solver and root path export Blender BVH, an animated GLB robot, and diagnostics.',
+      'The solver is analytical and runs directly on input landmarks. An optional MediaPipe front-end handles landmark extraction from video.',
     verifiedHint:
       'Displayed clips, meshes, and slide metrics come from precomputed runs of the open-source Python solver and can be reproduced locally from the repository.',
     shortTip:
       'Compare raw and stabilized tracks in side view to inspect foot contact and slide speed.',
-    pitch: 'Contact-aware 3D motion from 33-point pose or video',
+    pitch: 'Extract and inspect 3D motion from footage',
     footPlant: 'Foot Planting',
     compared: 'Before vs After',
     beforeTrack: 'Before (Baseline)',
@@ -171,7 +171,7 @@ export const copy = {
     travel: 'Root Travel',
     slip: 'Contact Slip',
     slipMetric:
-      'Actual horizontal speed during matched contact, computed with reference labels for the demo and predicted labels for uploads.',
+      'Horizontal speed in cm/s on the driver rig, computed over reference labels for the original demo and estimated support labels for user uploads.',
     testHint:
       'Synthetic benchmark clips only, not real-human capture validation.',
     openMetrics: 'Evaluation Notes',
@@ -189,11 +189,11 @@ export const copy = {
     currentPose: 'Current Pose',
     dropMP4: 'Drop video or JSON track',
     localReady: 'Local studio ready',
-    tracking: 'Follow Subject',
+    tracking: 'Follow cam',
     loopInPlace: 'In Place',
     perspective: 'Perspective',
     allViews: 'Split View',
-    locked: 'Camera Locked',
+    locked: 'Fixed cam',
     turn: 'Rotate',
     orbit: 'Orbit View',
     install: 'Local Install',
@@ -208,11 +208,35 @@ export const copy = {
     videoLabel: 'Actor Video',
     rootLabel: 'Root Path',
     glbAction: 'Download GLB',
+    clip06: 'Jogging',
+    clip08: 'Brake & start',
+    clip10: 'Run into turn',
+    autoFollow: 'Try fixed-pitch tracking camera (falls back to static)',
+    followHint:
+      'Requires a single subject in full view over a flat, textured floor with steady camera pitch and no zoom.',
+    paired: 'Synced camera pair',
+    mono: 'Single video / landmarks',
+    pairHint:
+      'TOML/JSON calibration is optional. Align camera clocks with a time offset, though solve reliability degrades without calibration.',
+    calibration: 'Calibration file (TOML/JSON)',
+    referenceMethod:
+      'Contact F1 evaluates whole-foot contact, with sample count denoting judged visible foot states. Slip measures mean scale-estimated horizontal heel/toe speed on the 90 Hz driver GLB, where n counts adjacent visually inferred support intervals for those markers. Both metrics use high- and medium-confidence visual labels only and are not direct contact measurements.',
+    referenceTag: 'Visual M+H',
+    reacquisition: 'Opening-retry recoveries',
+    bilateral: 'L/R corrected frames',
+    gamePack: 'Download 12 motion clips (ZIP)',
+    godotKit: 'Download standalone Godot project (ZIP)',
+    allTakes: 'All take scores',
+    gameDemo: 'Gameplay motion sample gallery',
+    followDeclined:
+      'Insufficient ground-motion evidence was detected, so the run fell back to the static-camera solver.',
+    detectorNote:
+      'Detector visibility estimates whether a joint is unobstructed in 2D, so high scores can still coincide with depth or placement error.',
   },
   zh: {
     title: 'StanceIK 动作查看器',
     intro:
-      '浏览单人固定机位视频或 33 点 JSON 轨迹的预计算样本，查看基于置信度加权与触地感知解析 IK 的求解结果，输出 Blender BVH、动画 GLB 机器人与诊断指标。',
+      '将游戏实机或视频素材转换为骨骼动画片段，并逐帧检视脚部接地、滑步与时序。',
     source: '来源',
     raw: '原始',
     filtered: '滤波',
@@ -274,8 +298,7 @@ export const copy = {
     limits: '已知限制',
     staticOnly:
       '本静态展厅直接在浏览器中对比预计算追踪样本，无需外部服务器。如需处理自有视频或轨迹，请克隆 Python 仓库并在本地运行。',
-    cameraHint:
-      '请使用固定机位拍摄单人动作，并确保整个片段中全身与双脚完整处于画面内。',
+    cameraHint: '请保持机位静止，并确保画面中有稳定的地面或场景参照。',
     orbitHint:
       '左键拖拽旋转视角，右键拖拽平移，滚轮缩放，也可点击预设视角检查落脚姿态。',
     reproduction: '复现',
@@ -300,7 +323,7 @@ export const copy = {
     joint: '关节',
     elevation: '离地高度',
     video: '视频',
-    sampleSource: '样本来源',
+    sampleSource: '素材来源、许可与评分',
     summary: '摘要',
     upload: '载入文件',
     import: '导入',
@@ -316,7 +339,7 @@ export const copy = {
     mirror: '镜像',
     time: '时间',
     warmup: '预热',
-    timing: '计时',
+    timing: '时序',
     neutral: '中性',
     back: '返回',
     setup: '配置',
@@ -337,12 +360,12 @@ export const copy = {
     scene: '场景',
     baseline: '基线',
     solverNote:
-      'StanceIK 支持从单人固定机位视频通过可选 MediaPipe 提取姿态，或直接读取用户提供的 33 点轨迹 JSON。内置置信度加权的触地感知解析 IK 与根节点路径求解器，可导出 Blender BVH、动画 GLB 机器人及逐帧诊断数据。',
+      '解算器基于解析算法，直接处理输入的关键点序列。处理原始视频时，可选用 MediaPipe 作为前置提取模块。',
     verifiedHint:
       '页面展示的片段、网格与滑步指标均来自开源 Python 求解器的预计算结果，可在克隆仓库后于本地复现核验。',
     shortTip:
       '切换到侧视图对比原始与稳定求解轨迹，可直观查看脚部触地与滑步速度。',
-    pitch: '从 33 点姿态或视频解算落地稳固的三维动作',
+    pitch: '从游戏实机与视频提取并检视角色动作',
     footPlant: '足部落地约束',
     compared: '优化前后对比',
     beforeTrack: '优化前（基线）',
@@ -381,7 +404,7 @@ export const copy = {
     travel: '根节点位移',
     slip: '接触滑动',
     slipMetric:
-      '匹配接触期间的足部实际水平速率，演示按参考标注计算，上传素材按预测标注计算。',
+      '驱动骨骼上的水平速度（cm/s），原始演示依据参考标注计算，用户上传素材依据估计支撑标注计算。',
     testHint: '仅限合成基准片段评测，不含真人实拍验证。',
     openMetrics: '查看评测说明',
     knownContact: '参考接触',
@@ -398,11 +421,11 @@ export const copy = {
     currentPose: '当前姿态',
     dropMP4: '拖入视频或 JSON 轨迹',
     localReady: '本地 Studio 已就绪',
-    tracking: '镜头跟随',
+    tracking: '跟拍机位',
     loopInPlace: '原地',
     perspective: '透视视角',
     allViews: '同步视图',
-    locked: '视角已锁定',
+    locked: '固定机位',
     turn: '旋转',
     orbit: '环绕视角',
     install: '本地安装',
@@ -417,5 +440,28 @@ export const copy = {
     videoLabel: '原始视频',
     rootLabel: '根节点路径',
     glbAction: '下载 GLB',
+    clip06: '慢跑',
+    clip08: '急停再起步',
+    clip10: '奔跑转弯',
+    autoFollow: '尝试解算固定俯仰跟拍机位（不支持时回退固定机位）',
+    followHint:
+      '适用于单目标全身入画、地面平坦且带纹理、机位俯仰稳定且无变焦的镜头。',
+    paired: '同步双机',
+    mono: '单视频 / 关键点',
+    pairHint:
+      'TOML/JSON 标定文件为可选项。可通过时间偏移对齐两路时钟，但缺少标定时解算可信度会下降。',
+    calibration: '标定文件（TOML/JSON）',
+    referenceMethod:
+      '接地 F1 评估整脚接触，样本数为已判定的可见脚部状态数。滑步取 90 Hz 采样驱动 GLB 上按估计尺度计算的脚跟/脚尖平均水平速度，其中 n 为对应标记点相邻的目视推断支撑区间数。两项指标均仅采用高、中置信度目视标注，不属于直接接触测量。',
+    referenceTag: '目视中高',
+    reacquisition: '起始重试恢复帧数',
+    bilateral: '左右校正帧数',
+    gamePack: '下载 12 个动作片段（ZIP）',
+    godotKit: '下载独立 Godot 工程（ZIP）',
+    allTakes: '全部片段完整评分',
+    gameDemo: '游戏实机动作样例展示',
+    followDeclined: '地面运动依据不足，本次已回退至固定机位解算器。',
+    detectorNote:
+      '检测可见度仅表示关节点在二维画面中是否无遮挡，高可见度仍可能伴随深度或位置误差。',
   },
 }

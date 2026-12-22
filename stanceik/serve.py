@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from .model_setup import DEFAULT_MODEL
 from .workflow import process
 from .cast import RIGS, MODES, bake
+from .intake import receive
 
 VIEWER = Path(__file__).resolve().with_name("viewer")
 EXPORTS = {
@@ -28,12 +29,12 @@ EXPORTS = {
     "motion.bvh",
     "report.json",
     "track.json",
+    "observed.json",
 }
 EXPORTS.update(
     f"{key}_{mode}.{ext}" for key in RIGS for mode in MODES for ext in ("glb", "json")
 )
 EXPORTS.add("cast.json")
-TYPES = {".mov", ".mp4", ".mkv", ".webm", ".avi", ".json"}
 
 
 def create_app(port=7864, model=DEFAULT_MODEL):
@@ -77,17 +78,18 @@ def create_app(port=7864, model=DEFAULT_MODEL):
     def config():
         return {
             "studio": "StanceIK",
+            "cameras": ["fixed", "auto", "follow", "pair"],
             "video": model.is_file()
             and all(find_spec(k) is not None for k in ("av", "mediapipe", "cv2")),
         }
 
-    def work(key, source, out):
+    def work(key, job, out):
         try:
 
             def progress(stage):
                 jobs[key] = {"stage": stage}
 
-            process(source, out, model=model, progress=progress)
+            process(job.source, out, model=model, progress=progress, **job.options)
             try:
                 bake(out)
             except (ValueError, IndexError, KeyError, ArithmeticError):
@@ -98,46 +100,32 @@ def create_app(port=7864, model=DEFAULT_MODEL):
         except Exception:
             jobs[key] = {"stage": "error", "error": "errorInput"}
         finally:
-            source.unlink(missing_ok=True)
-            busy.release()
+            try:
+                job.release()
+            finally:
+                busy.release()
 
     @app.post("/api/jobs", status_code=202)
     async def ingest(request: Request):
-        ext = Path("clip." + request.query_params.get("type", "").lower()).suffix
-        if ext not in TYPES:
-            raise HTTPException(415, "errorInput")
-        if ext != ".json" and not config()["video"]:
-            raise HTTPException(422, "errorModel")
-        limit = 32_000_000 if ext == ".json" else (512 << 20)
-        size = request.headers.get("content-length", "")
-        if size and (not size.isdecimal() or len(size) > 10 or int(size) > limit):
-            raise HTTPException(413, "errorInput")
         if not busy.acquire(False):
             raise HTTPException(409, "busy")
         key = token_hex(16)
-        source = app.state.root / (key + ext)
+        job = None
         try:
-            total = 0
-            with source.open("xb") as f:
-                async for piece in request.stream():
-                    total += len(piece)
-                    if total > limit:
-                        raise HTTPException(413, "errorInput")
-                    f.write(piece)
-            if not total:
-                raise HTTPException(400, "errorInput")
+            job = await receive(request, app.state.root / key, config()["video"])
             while len(jobs) >= 6:
                 stale = next(iter(jobs))
                 jobs.pop(stale)
                 shutil.rmtree(app.state.root / stale, ignore_errors=True)
             jobs[key] = {"stage": "working"}
             Thread(
-                target=work, args=(key, source, app.state.root / key), daemon=True
+                target=work, args=(key, job, app.state.root / key), daemon=True
             ).start()
         except BaseException:
-            source.unlink(missing_ok=True)
             jobs.pop(key, None)
             busy.release()
+            if job is not None:
+                job.release()
             raise
         return {"id": key}
 

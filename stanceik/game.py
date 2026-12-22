@@ -179,7 +179,7 @@ def _cycle(rig, match):
     )
 
 
-def _pair(rig, folder, label, flat_label, *, cycle=False, info=None):
+def _pair(rig, folder, label, flat_label, *, cycle=False, info=None, leg_keys=None):
     x = rig.bones[0].position
     t = rig.time
     path = x.copy()
@@ -220,6 +220,7 @@ def _pair(rig, folder, label, flat_label, *, cycle=False, info=None):
         data = glb(
             body,
             root_motion=offset,
+            leg_keys=leg_keys,
             clip=name,
             metadata={**meta, "in_place": name == flat_label},
         )
@@ -227,15 +228,22 @@ def _pair(rig, folder, label, flat_label, *, cycle=False, info=None):
     return meta
 
 
-def game_export(rig, folder, usable=None):
+def game_export(rig, folder, usable=None, *, leg_keys=None):
     if usable is None:
         usable = np.ones(len(rig.time), bool)
-    full = _pair(rig, folder, "root", "inplace")
+    full = _pair(rig, folder, "root", "inplace", leg_keys=leg_keys)
     game = {"format": "stanceik/game/1", "full": full, "stride": None}
     match = _range(rig, usable)
     if match is not None:
         cycle, _, extra = _cycle(rig, match)
-        game["stride"] = _pair(cycle, folder, "cycle", "loop", cycle=True, info=extra)
+        loop_keys = None
+        if leg_keys is not None:
+            from .subframes import rotations
+
+            loop_keys = rotations(cycle)
+        game["stride"] = _pair(
+            cycle, folder, "cycle", "loop", cycle=True, info=extra, leg_keys=loop_keys
+        )
     (folder / "game.json").write_text(
         json.dumps(game, allow_nan=False, indent=2) + "\n"
     )
