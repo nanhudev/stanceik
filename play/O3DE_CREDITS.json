@@ -1,0 +1,61 @@
+{
+  "sourceEn": "Motion adapted from Benjamin Jillich / Open 3D Engine under CC BY 4.0.",
+  "sourceZh": "动作改编自 Benjamin Jillich / Open 3D Engine，采用 CC BY 4.0 许可。",
+  "benchmark": "https://github.com/nanhudev/stanceik/blob/v0.2.0/docs/gameplay.md",
+  "derived": [
+    "pose",
+    "motion",
+    "contact estimates",
+    "rig retargeting"
+  ],
+  "follow": {
+    "06": {
+      "origin": "https://raw.githubusercontent.com/o3de/o3de.org/e4f03d1c0e78d38beee3c0d3c60bad954faf8bf2/static/images/blog/motion-matching/controlled-character.mp4",
+      "sha256": "081976260cd6aba61f28721c1128f69bbc6b2606d05bf74abd29165cd56c454f",
+      "credit": "Benjamin Jillich / Open 3D Engine — Motion Matching in O3DE, a Data-Driven Animation Technique (CC BY 4.0)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "https://github.com/o3de/o3de.org/blob/e4f03d1c0e78d38beee3c0d3c60bad954faf8bf2/LICENSE.txt",
+      "change": [
+        "image_annotations",
+        "keyframe_aligned_packet_excerpts"
+      ],
+      "article": "https://docs.o3de.org/blog/posts/blog-motionmatching/",
+      "derived": [
+        "pose_observations",
+        "estimated_camera",
+        "motion",
+        "analysis"
+      ],
+      "solver": "https://github.com/nanhudev/stanceik",
+      "source_frames": [
+        750,
+        900
+      ]
+    },
+    "08": {
+      "origin": "https://raw.githubusercontent.com/o3de/o3de.org/e4f03d1c0e78d38beee3c0d3c60bad954faf8bf2/static/images/blog/motion-matching/controlled-character.mp4",
+      "sha256": "081976260cd6aba61f28721c1128f69bbc6b2606d05bf74abd29165cd56c454f",
+      "credit": "Benjamin Jillich / Open 3D Engine — Motion Matching in O3DE, a Data-Driven Animation Technique (CC BY 4.0)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "https://github.com/o3de/o3de.org/blob/e4f03d1c0e78d38beee3c0d3c60bad954faf8bf2/LICENSE.txt",
+      "change": [
+        "image_annotations",
+        "keyframe_aligned_packet_excerpts"
+      ],
+      "article": "https://docs.o3de.org/blog/posts/blog-motionmatching/",
+      "derived": [
+        "pose_observations",
+        "estimated_camera",
+        "motion",
+        "analysis"
+      ],
+      "solver": "https://github.com/nanhudev/stanceik",
+      "source_frames": [
+        1050,
+        1200
+      ]
+    }
+  }
+}
