@@ -1,0 +1,300 @@
+{
+  "source": {
+    "samples": 118,
+    "duration_s": 3.9000000953674316,
+    "support_samples": 265,
+    "contact_mismatches_inferred_vs_sidecar": 0,
+    "bvh_vs_glb_peak_joint_error_mm": 0.0002159894253688851,
+    "source_legs_m": 0.8201167066181942,
+    "input_sha256": {
+      "motion.glb": "61d15b79a81f66657ce96bc128ecbaa9b71938930833d467c5675c59fe7ba165",
+      "motion.bvh": "d241774762a952f9a651877686ae0db220027f8c30c90d7f7039d1362798c183",
+      "report.json": "3c4deab46ec713961c473a3223b25460b169d622cdbef856a417aa1041a2ad71",
+      "inplace.glb": "629d9e0a1ddfa681d1750cb7352c2b92bbc53194fbd68aa4e0e9fa01a70d56e0",
+      "root.glb": "b36004538b55d92f587c0a12b081d54dca9b9ae4b8a6a19375bfbbce165f4544",
+      "loop.glb": "cb2c0c0924b03a2fd8eb75e97d3ae03d09de71a18d5c65b92da508c92b7f8f31",
+      "cycle.glb": "a9953e5ff01221c289bddb0ac4e371bf253955bf2cf2b4a4f19981554d139b0d"
+    },
+    "root_vs_motion_peak_joint_error_mm": 0.0,
+    "inplace_vs_motion_peak_joint_error_mm": 0.0
+  },
+  "cases": {
+    "scout": {
+      "source": "motion.glb",
+      "target": "scout.glb",
+      "walk": "scout_walk.glb",
+      "mode": "hips",
+      "sha256": "323e83792356886bf6db152e9eb8e6b010e53741661e0014901d459960f087cf",
+      "keys": 326,
+      "scale": 1.3970837465244603,
+      "travel_m": 5.6717644420329965,
+      "leg_m": 1.1457717210694485,
+      "fixed_ik_midpoints": {
+        "support_marker_seconds": 8.300000935792923,
+        "intervals": 16,
+        "slip_cm_s": 1.7315221085005925,
+        "maximum_marker_excursion_mm": 1.1177417311763558,
+        "lowest_sole_mm": -3.182574404136218,
+        "peak_stance_height_error_mm": 3.182574404136218
+      },
+      "adaptive_ik_midpoints": {
+        "support_marker_seconds": 8.300000935792923,
+        "intervals": 16,
+        "slip_cm_s": 0.6431628862793745,
+        "maximum_marker_excursion_mm": 0.15335107701649736,
+        "lowest_sole_mm": -0.14882902437017564,
+        "peak_stance_height_error_mm": 0.14882902437017564
+      },
+      "blender_proportional_fk": {
+        "blender": "5.4.0 Alpha",
+        "action": "StanceIK",
+        "frame_range": [
+          0.0,
+          117.0
+        ],
+        "sample_rate_hz": 90,
+        "samples": 352,
+        "joints": 25,
+        "vertices": 14640,
+        "multi_weight_vertices": 912,
+        "materials": 7,
+        "triangles": 22072,
+        "bind_height_m": 2.33290958404541,
+        "outsole_heel_toe": {
+          "support_seconds": 8.299999999999999,
+          "slip_cm_s": 6.807555964610238,
+          "max_excursion_mm": 29.663001346557202
+        },
+        "flat_foot_centres": {
+          "support_seconds": 3.8,
+          "slip_cm_s": 4.857362631171857,
+          "max_excursion_mm": 24.176247989747093
+        },
+        "lowest_foot_vertex_mm": -37.20450401306152,
+        "peak_stance_height_error_mm": 37.20450401306152
+      },
+      "blender_ik": {
+        "blender": "5.4.0 Alpha",
+        "action": "Walk",
+        "frame_range": [
+          0.0,
+          117.0
+        ],
+        "sample_rate_hz": 90,
+        "samples": 352,
+        "joints": 25,
+        "vertices": 14640,
+        "multi_weight_vertices": 912,
+        "materials": 7,
+        "triangles": 22072,
+        "bind_height_m": 2.33290958404541,
+        "outsole_heel_toe": {
+          "support_seconds": 8.299999999999999,
+          "slip_cm_s": 0.2566702265494769,
+          "max_excursion_mm": 0.13735496919777254
+        },
+        "flat_foot_centres": {
+          "support_seconds": 3.8,
+          "slip_cm_s": 0.2632410366413029,
+          "max_excursion_mm": 0.1358082642617281
+        },
+        "lowest_foot_vertex_mm": -0.1317311980528757,
+        "peak_stance_height_error_mm": 0.1317311980528757
+      },
+      "blender_ik_60hz": {
+        "blender": "5.4.0 Alpha",
+        "action": "Walk",
+        "frame_range": [
+          0.0,
+          117.0
+        ],
+        "sample_rate_hz": 60,
+        "samples": 235,
+        "joints": 25,
+        "vertices": 14640,
+        "multi_weight_vertices": 912,
+        "materials": 7,
+        "triangles": 22072,
+        "bind_height_m": 2.33290958404541,
+        "outsole_heel_toe": {
+          "support_seconds": 8.299999999999999,
+          "slip_cm_s": 0.0025643061424224537,
+          "max_excursion_mm": 0.003998401124775034
+        },
+        "flat_foot_centres": {
+          "support_seconds": 3.8,
+          "slip_cm_s": 0.002492660767289349,
+          "max_excursion_mm": 0.0026334192793815757
+        },
+        "lowest_foot_vertex_mm": -0.0008861329661158379,
+        "peak_stance_height_error_mm": 0.001773238182067871
+      },
+      "peak_knee_step_deg_fk": 44.7473314142955,
+      "peak_knee_step_deg_ik": 16.75680415639986,
+      "peak_knee_speed_deg_s_ik": 757.748070373792,
+      "loop": {
+        "game_glb": "scout_game.glb",
+        "blender_actions": [
+          "Stride",
+          "Walk"
+        ],
+        "angle_error_deg": 2.4148365394514667e-06,
+        "translation_error_mm": 0.0,
+        "displacement_m": [
+          1.335586519740325,
+          0.0,
+          0.7773257650827244
+        ],
+        "duration_s": 1.1333333253860474,
+        "cycle_stride_agrees": true
+      }
+    },
+    "hauler": {
+      "source": "motion.bvh",
+      "target": "hauler.blend",
+      "walk": "hauler_walk.glb",
+      "mode": "separate_root",
+      "sha256": "ee2d780c0d7fb78d7e992f1477df2912c6fff4ff65d7c30b2c4658bb6792ed70",
+      "keys": 208,
+      "scale": 0.6099607199547644,
+      "travel_m": 2.4762678592470646,
+      "leg_m": 0.5002389758287291,
+      "fixed_ik_midpoints": {
+        "support_marker_seconds": 8.300000935792923,
+        "intervals": 16,
+        "slip_cm_s": 0.713331302230462,
+        "maximum_marker_excursion_mm": 0.6033842902125468,
+        "lowest_sole_mm": -1.1587983557898585,
+        "peak_stance_height_error_mm": 1.1587983557898585
+      },
+      "adaptive_ik_midpoints": {
+        "support_marker_seconds": 8.300000935792923,
+        "intervals": 16,
+        "slip_cm_s": 0.402347334688309,
+        "maximum_marker_excursion_mm": 0.14973080482098358,
+        "lowest_sole_mm": -0.1495405896123625,
+        "peak_stance_height_error_mm": 0.1495405896123625
+      },
+      "blender_proportional_fk": {
+        "blender": "5.4.0 Alpha",
+        "action": "StanceIK",
+        "frame_range": [
+          0.0,
+          117.0
+        ],
+        "sample_rate_hz": 90,
+        "samples": 352,
+        "joints": 25,
+        "vertices": 15600,
+        "multi_weight_vertices": 912,
+        "materials": 7,
+        "triangles": 23460,
+        "bind_height_m": 1.6040008068084717,
+        "outsole_heel_toe": {
+          "support_seconds": 8.299999999999999,
+          "slip_cm_s": 11.790264760573768,
+          "max_excursion_mm": 87.77558004995387
+        },
+        "flat_foot_centres": {
+          "support_seconds": 3.8,
+          "slip_cm_s": 7.676510962800971,
+          "max_excursion_mm": 38.8830852931581
+        },
+        "lowest_foot_vertex_mm": -71.50523364543915,
+        "peak_stance_height_error_mm": 71.50523364543915
+      },
+      "blender_ik": {
+        "blender": "5.4.0 Alpha",
+        "action": "Walk",
+        "frame_range": [
+          0.0,
+          117.0
+        ],
+        "sample_rate_hz": 90,
+        "samples": 352,
+        "joints": 25,
+        "vertices": 15600,
+        "multi_weight_vertices": 912,
+        "materials": 7,
+        "triangles": 23460,
+        "bind_height_m": 1.6040008068084717,
+        "outsole_heel_toe": {
+          "support_seconds": 8.299999999999999,
+          "slip_cm_s": 0.24045366752274022,
+          "max_excursion_mm": 0.13470603894792949
+        },
+        "flat_foot_centres": {
+          "support_seconds": 3.8,
+          "slip_cm_s": 0.23963154301448553,
+          "max_excursion_mm": 0.10907690707375677
+        },
+        "lowest_foot_vertex_mm": -0.15759095549583435,
+        "peak_stance_height_error_mm": 0.15759095549583435
+      },
+      "blender_ik_60hz": {
+        "blender": "5.4.0 Alpha",
+        "action": "Walk",
+        "frame_range": [
+          0.0,
+          117.0
+        ],
+        "sample_rate_hz": 60,
+        "samples": 235,
+        "joints": 25,
+        "vertices": 15600,
+        "multi_weight_vertices": 912,
+        "materials": 7,
+        "triangles": 23460,
+        "bind_height_m": 1.6040008068084717,
+        "outsole_heel_toe": {
+          "support_seconds": 8.299999999999999,
+          "slip_cm_s": 0.12310618241747638,
+          "max_excursion_mm": 0.13071346163282643
+        },
+        "flat_foot_centres": {
+          "support_seconds": 3.8,
+          "slip_cm_s": 0.13335411163758437,
+          "max_excursion_mm": 0.1228508736549969
+        },
+        "lowest_foot_vertex_mm": -0.14894890773575753,
+        "peak_stance_height_error_mm": 0.14894890773575753
+      },
+      "peak_knee_step_deg_fk": 44.74725210586977,
+      "peak_knee_step_deg_ik": 16.086033510534758,
+      "peak_knee_speed_deg_s_ik": 557.4158332902001,
+      "loop": {
+        "game_glb": "hauler_game.glb",
+        "blender_actions": [
+          "Stride",
+          "Walk"
+        ],
+        "angle_error_deg": 2.4148365394514667e-06,
+        "translation_error_mm": 0.0,
+        "displacement_m": [
+          0.27739169086576865,
+          0.0,
+          0.6150198579077887
+        ],
+        "duration_s": 1.1333333253860474,
+        "cycle_stride_agrees": true
+      }
+    }
+  },
+  "humanoid_dictionary_fixtures": {
+    "VRM": 19,
+    "VRMC_vrm": 19
+  },
+  "local_gltf": {
+    "explicit_bones": 19,
+    "texture_bytes": 72,
+    "clips": 2
+  },
+  "expected_rejections": [
+    "non_uniform_scale",
+    "wrong_ancestry",
+    "duplicate_bones",
+    "input_clobber",
+    "output_clobber"
+  ],
+  "passed": true
+}

@@ -1,0 +1,5 @@
+stanceik/viewer/app.js -whitespace linguist-generated=true
+stanceik/viewer/*.woff2 binary
+*.glb binary
+*.webp binary
+*.mp4 binary

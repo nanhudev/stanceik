@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f9f9" />
+    <title>StanceIK</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="mark.svg" width="35" height="35" alt="" />
+        <h1>Stance<span>IK</span></h1>
+      </div>
+      <span class="vr"></span>
+      <div class="appname" data-i="motion"></div>
+      <div class="topTools">
+        <button id="upload">
+          <i data-l="Upload"></i><span data-i="runMine"></span>
+        </button>
+        <button id="demo" hidden>
+          <i data-l="RotateCcw"></i><span data-i="importDemo"></span>
+        </button>
+        <button id="lang"></button>
+        <a
+          class="icon"
+          data-t="openSource"
+          href="https://github.com/nanhudev/stanceik"
+          target="_blank"
+          rel="noreferrer"
+          ><i data-l="Github"></i
+        ></a>
+        <button class="solid" id="download">
+          <i data-l="Download"></i><span data-i="export"></span
+          ><i data-l="ChevronDown"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="studio">
+        <div id="scene">
+          <div class="insetTop">
+            <div class="pillSet modes" id="modes">
+              <button data-mode="before" data-i="baseline"></button>
+              <button
+                data-mode="motion"
+                data-i="stabilized"
+                class="on"
+              ></button>
+              <button data-mode="ghost" data-i="overlay"></button>
+              <button data-mode="inplace" data-i="loopInPlace"></button>
+              <button data-mode="loop">
+                <i data-l="Repeat2"></i><span data-i="loop"></span>
+              </button>
+            </div>
+            <button class="circle" id="expand" data-t="view">
+              <i data-l="Maximize"></i>
+            </button>
+          </div>
+          <div id="cast" class="cast" hidden>
+            <button data-actor="" data-t="avatar">
+              <span
+                ><svg viewBox="0 0 32 32">
+                  <path fill="#b87853" d="M8 11h16l-1 11-5 5h-6l-4-7z" />
+                  <path fill="#172b3e" d="M7 15V9c2-9 16-8 17 0l6 4H12l-2 5z" />
+                  <path
+                    fill="#119282"
+                    d="M5 32l2-7 5-2q4 6 8 0l5 2 3 7z"
+                  /></svg
+              ></span>
+            </button>
+            <button data-actor="scout" title="Scout">
+              <span
+                ><svg viewBox="0 0 32 32">
+                  <path stroke="#152d3c" stroke-width="2" d="M9 9L6 2" />
+                  <circle fill="#ef673e" cx="6" cy="3" r="2.5" />
+                  <rect
+                    width="25"
+                    height="22"
+                    x="3.5"
+                    y="7"
+                    rx="8"
+                    fill="#b0dade"
+                  />
+                  <rect
+                    x="6"
+                    y="11"
+                    width="21"
+                    height="15"
+                    rx="5"
+                    fill="#182d37"
+                  />
+                  <path
+                    stroke="#ffedb4"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    d="M13 16v4m8-4v4"
+                  />
+                  <path
+                    stroke="#0b8a8f"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    d="M4 16v4m24-4v4"
+                  /></svg
+              ></span>
+            </button>
+            <button data-actor="hauler" title="Hauler">
+              <span
+                ><svg viewBox="0 0 32 32">
+                  <rect
+                    x="2"
+                    y="5"
+                    width="28"
+                    height="23"
+                    rx="7"
+                    fill="#ff8041"
+                  />
+                  <path
+                    stroke="#334756"
+                    stroke-linecap="round"
+                    stroke-width="2"
+                    d="M12 5l-1 3m6-3-1 3m6-3-1 3"
+                  />
+                  <rect
+                    x="3"
+                    y="11"
+                    width="25"
+                    height="14"
+                    rx="5.5"
+                    fill="#1b3244"
+                  />
+                  <g fill="#b5f4ff">
+                    <circle cx="10" cy="18" r="4" />
+                    <circle cx="21" cy="18" r="4" />
+                  </g></svg
+              ></span>
+            </button>
+          </div>
+          <div class="insetBase">
+            <div class="pillSet tools">
+              <button id="bones" data-t="skeleton">
+                <i data-l="PersonStanding"></i><span data-i="skeleton"></span>
+              </button>
+              <button id="trails" data-t="trails" class="on">
+                <i data-l="Route"></i><span data-i="trails"></span>
+              </button>
+              <button id="contacts" data-t="predictedContact" class="on">
+                <i data-l="Footprints"></i><span data-i="contact"></span>
+              </button>
+            </div>
+            <div class="pillSet views">
+              <button id="follow" data-t="tracking" class="on">
+                <i data-l="Scan"></i>
+              </button>
+              <button data-view="side" data-i="side"></button>
+              <button data-view="front" data-i="front"></button>
+              <button data-view="top" data-i="top"></button>
+              <button data-view="view" data-t="reset">
+                <i data-l="Rotate3d"></i>
+              </button>
+            </div>
+          </div>
+          <div id="wait">
+            <span class="spinner"></span><span data-i="loading"></span>
+          </div>
+        </div>
+        <div id="transport">
+          <div class="controls">
+            <button id="play" class="play" data-t="play">
+              <i data-l="Play"></i>
+            </button>
+            <button id="prev" data-t="previous">
+              <i data-l="StepBack"></i>
+            </button>
+            <button id="next" data-t="next">
+              <i data-l="StepForward"></i>
+            </button>
+            <div class="clock">
+              <span id="cur"></span><span id="end"></span>
+            </div>
+            <b class="mono" id="frame"></b>
+            <div class="spacer"></div>
+            <button id="repeat" class="on" data-t="loop">
+              <i data-l="Repeat2"></i>
+            </button>
+            <button id="speed" class="mono" data-t="speed">1×</button>
+          </div>
+          <div class="timeline">
+            <div class="rows">
+              <small data-i="leftFoot"></small>
+              <small data-i="rightFoot"></small>
+              <small data-i="confidence"></small>
+            </div>
+            <div id="seek">
+              <div id="ticks"></div>
+              <div class="lane"></div>
+              <div class="lane"></div>
+              <div class="lane"></div>
+              <div id="needle"></div>
+              <input
+                id="scrub"
+                type="range"
+                step="1"
+                min="0"
+                value="0"
+                data-t="frame"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="sourcebar">
+          <h2><i data-l="Film"></i><span data-i="source"></span></h2>
+          <button id="overlay" class="on" data-t="overlay">
+            <i data-l="ScanLine"></i><span data-i="overlay"></span>
+          </button>
+        </div>
+        <div class="clip">
+          <video id="source" muted playsinline preload="auto"></video
+          ><canvas id="tracking"></canvas>
+          <div id="clipBadge" data-i="renderedInput"></div>
+        </div>
+        <div class="subline">
+          <strong id="filename"></strong><span class="mono" id="fps"></span>
+        </div>
+        <div class="insight">
+          <h2>
+            <i data-l="Activity"></i><span data-i="slip"></span
+            ><small id="metricBasis"></small
+            ><button class="hint" id="information" data-t="slipMetric">
+              <i data-l="CircleHelp"></i>
+            </button>
+          </h2>
+          <div id="metrics"></div>
+          <div class="stats">
+            <div><span data-i="travel"></span><b id="travel"></b></div>
+            <div><span data-i="confidence"></span><b id="visible"></b></div>
+          </div>
+        </div>
+        <div class="foothead"><span data-i="predictedContact"></span></div>
+        <div class="status">
+          <div id="left">
+            <i data-l="Footprints"></i><span data-i="leftFoot"></span
+            ><strong></strong>
+          </div>
+          <div id="right">
+            <i data-l="Footprints"></i><span data-i="rightFoot"></span
+            ><strong></strong>
+          </div>
+        </div>
+        <div class="asideBottom">
+          <a class="file" id="glb" download
+            ><i data-l="Box"></i><span>GLB</span><i data-l="ArrowDownToLine"></i
+          ></a>
+          <a class="file" id="bvh" download
+            ><i data-l="Bone"></i><span>BVH</span
+            ><i data-l="ArrowDownToLine"></i
+          ></a>
+          <a class="file" id="report" download
+            ><i data-l="FileJson"></i><span data-i="report"></span
+            ><i data-l="ArrowDownToLine"></i
+          ></a>
+        </div>
+      </aside>
+    </main>
+    <dialog id="details">
+      <div class="modalHeader">
+        <h2></h2>
+        <button id="close" data-t="close"><i data-l="X"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <input
+      type="file"
+      hidden
+      id="file"
+      accept=".json,.mp4,.webm,.mov,.avi,.mkv"
+    />
+  </body>
+</html>

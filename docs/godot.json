@@ -1,0 +1,50 @@
+[
+  {
+    "clip": "away",
+    "laps": 10,
+    "seam_m": 0.0,
+    "steps": 20,
+    "trajectory_error_m": 2.78041461569956e-05,
+    "travel_m": 10.1649150848389
+  },
+  {
+    "clip": "diagonal",
+    "laps": 10,
+    "seam_m": 0.0,
+    "steps": 20,
+    "trajectory_error_m": 3.68370201613288e-05,
+    "travel_m": 10.5481309890747
+  },
+  {
+    "clip": "rear",
+    "laps": 10,
+    "seam_m": 0.0,
+    "steps": 20,
+    "trajectory_error_m": 3.09944152832031e-05,
+    "travel_m": 11.4304227828979
+  },
+  {
+    "clip": "side",
+    "laps": 10,
+    "seam_m": 0.0,
+    "steps": 20,
+    "trajectory_error_m": 4.76837267342489e-05,
+    "travel_m": 10.9413290023804
+  },
+  {
+    "clip": "toward",
+    "laps": 10,
+    "seam_m": 0.0,
+    "steps": 20,
+    "trajectory_error_m": 2.29489487537649e-05,
+    "travel_m": 11.1123037338257
+  },
+  {
+    "clip": "walk",
+    "laps": 10,
+    "seam_m": 0.0,
+    "steps": 20,
+    "trajectory_error_m": 1.62963933689753e-05,
+    "travel_m": 11.0610570907593
+  }
+]
