@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-gameplay lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,6 +17,22 @@
       </div>
       <span class="vr"></span>
       <div class="appname" data-i="motion"></div>
+      <div id="takeShelf" hidden>
+        <label class="exampleSelect">
+          <i data-l="Film"></i>
+          <select id="example" data-t="samples">
+            <option value="06">O3DE · 06</option>
+            <option value="08">O3DE · 08</option>
+            <option value="10">O3DE · 10</option>
+            <option value="walk">walk.mp4</option>
+          </select>
+          <i data-l="ChevronDown"></i>
+        </label>
+        <div id="cameraChoice" class="cameraChoice">
+          <button data-camera="fixed" data-i="locked"></button>
+          <button data-camera="follow" data-i="tracking"></button>
+        </div>
+      </div>
       <div class="topTools">
         <button id="upload">
           <i data-l="Upload"></i><span data-i="runMine"></span>
@@ -139,6 +155,7 @@
               ></span>
             </button>
           </div>
+          <canvas id="routeMap" width="300" height="300" hidden></canvas>
           <div class="insetBase">
             <div class="pillSet tools">
               <button id="bones" data-t="skeleton">
@@ -225,7 +242,10 @@
           <div id="clipBadge" data-i="renderedInput"></div>
         </div>
         <div class="subline">
-          <strong id="filename"></strong><span class="mono" id="fps"></span>
+          <strong id="filename"></strong>
+          <button id="sourceInfo" data-t="sampleSource" hidden>
+            <span>O3DE · CC BY</span><i data-l="CircleHelp"></i></button
+          ><span class="mono" id="fps"></span>
         </div>
         <div class="insight">
           <h2>
